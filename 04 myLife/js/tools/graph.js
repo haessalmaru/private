@@ -1,5 +1,5 @@
 /**
- * my life — Tool 03: Life Graph (인생 곡선)
+ * my life — Tool 03: Life Graph (인생 곡선 · 0~100세 나이 축 버전)
  * Created by Monk studio · v1.0.0
  */
 
@@ -10,25 +10,29 @@
     future: { label: "미래", color: "#e6c68a", printColor: "#9c671d" }
   };
 
+  const DEFAULT_CURRENT_AGE = 45;
+
   const DEFAULT_POINTS = [
-    { id: "p1", period: "유년기", title: "가족과 함께한 어린 시절", phase: "past", pos: 8, score: 3, strength: "조건 없는 따뜻함과 호기심" },
-    { id: "p2", period: "20대 초반", title: "새로운 도전과 첫 성취", phase: "past", pos: 28, score: 4, strength: "밤새워 몰입하던 열정과 동료들" },
-    { id: "p3", period: "30대 중반", title: "일과 삶의 균형이 흔들린 시기", phase: "past", pos: 50, score: -3, strength: "버티며 내면의 기준을 다시 세운 힘" },
-    { id: "p4", period: "현재", title: "나를 돌아보며 방향을 다듬는 지금", phase: "present", pos: 70, score: 2, strength: "경험에서 우러나온 성찰과 여유" },
-    { id: "p5", period: "5년 후", title: "나다운 속도로 기여하는 삶", phase: "future", pos: 92, score: 4, strength: "핵심 가치에 맞춘 선택과 실행" }
+    { id: "p1", age: 8, title: "가족과 함께한 어린 시절", phase: "past", score: 3, strength: "조건 없는 따뜻함과 호기심" },
+    { id: "p2", age: 24, title: "새로운 도전과 첫 성취", phase: "past", score: 4, strength: "밤새워 몰입하던 열정과 동료들" },
+    { id: "p3", age: 36, title: "일과 삶의 균형이 흔들린 시기", phase: "past", score: -3, strength: "버티며 내면의 기준을 다시 세운 힘" },
+    { id: "p4", age: 45, title: "나를 돌아보며 방향을 다듬는 지금", phase: "present", score: 2, strength: "경험에서 우러나온 성찰과 여유" },
+    { id: "p5", age: 55, title: "나다운 속도로 기여하는 삶", phase: "future", score: 4, strength: "핵심 가치에 맞춘 선택과 실행" },
+    { id: "p6", age: 70, title: "지혜와 온기를 나누는 인생 후반", phase: "future", score: 4, strength: "건강한 루틴과 깊이 있는 관계" }
   ];
 
   const QUESTION_BANK = [
     "인생 곡선에서 가장 높았던 순간(Peak)과 가장 낮았던 순간(Low)에 공통적으로 자리하고 있던 나의 가치는 무엇인가요?",
     "가장 깊게 내려갔던 지점에서 다시 곡선을 위로 끌어올릴 수 있었던 '나만의 회복 탄력성(자원)'은 무엇이었나요?",
-    "현재 지점에서 미래 지점으로 이어지는 곡선이 현실이 되기 위해, 지금 가장 먼저 붙잡아야 할 한 가지는 무엇인가요?",
-    "곡선의 굴곡을 한 걸음 떨어져 전체 풍경으로 바라볼 때, 내 인생 그래프에 어떤 제목을 붙여주고 싶나요?",
-    "점수가 낮았지만 지금 돌아보니 내 삶의 중요한 전환점이 되어준 '고마운 변곡점'이 있다면 언제인가요?",
-    "미래 구간에 찍은 행복 점수에 도달해 있는 미래의 나는, 오늘의 나에게 어떤 조언을 건네고 있을까요?"
+    "현재 나이에서 미래 나이로 이어지는 곡선이 현실이 되기 위해, 지금 가장 먼저 붙잡아야 할 한 가지는 무엇인가요?",
+    "0세부터 100세까지의 굴곡을 한 걸음 떨어져 전체 풍경으로 바라볼 때, 내 인생 그래프에 어떤 제목을 붙여주고 싶나요?",
+    "점수가 낮았지만 지금 돌아보니 내 삶의 중요한 전환점이 되어준 '고마운 변곡점'이 있다면 몇 살 때였나요?",
+    "미래 나이에 찍은 행복 점수에 도달해 있는 미래의 나는, 오늘의 나에게 어떤 조언을 건네고 있을까요?"
   ];
 
   let state = {
     sessionId: null,
+    currentAge: DEFAULT_CURRENT_AGE,
     points: structuredClone(DEFAULT_POINTS),
     selectedId: "p4",
     questionIdx: 0,
@@ -38,10 +42,16 @@
     coachNote: ""
   };
 
+  function getPointAge(pt) {
+    if (typeof pt.age === "number") return pt.age;
+    if (typeof pt.pos === "number") return pt.pos;
+    return 30;
+  }
+
   /* ---------------------------------------------------------
      1. 자동 관찰 & 회복 탄력성 인사이트 분석 엔진
   --------------------------------------------------------- */
-  function analyzeLifeGraph(points) {
+  function analyzeLifeGraph(points, currentAge) {
     if (!points || points.length === 0) {
       return {
         peak: null,
@@ -51,15 +61,16 @@
       };
     }
 
-    const sortedByTime = [...points].sort((a, b) => a.pos - b.pos);
-    const peak = [...sortedByTime].sort((a, b) => b.score - a.score)[0];
-    const low = [...sortedByTime].sort((a, b) => a.score - b.score)[0];
+    const normalized = points.map((p) => ({ ...p, age: getPointAge(p) }));
+    const sortedByAge = [...normalized].sort((a, b) => a.age - b.age);
+    const peak = [...sortedByAge].sort((a, b) => b.score - a.score)[0];
+    const low = [...sortedByAge].sort((a, b) => a.score - b.score)[0];
 
     // 가장 가파른 V자 반등 구간 계산
     let bestRebound = null;
-    for (let i = 0; i < sortedByTime.length - 1; i++) {
-      const curr = sortedByTime[i];
-      const next = sortedByTime[i + 1];
+    for (let i = 0; i < sortedByAge.length - 1; i++) {
+      const curr = sortedByAge[i];
+      const next = sortedByAge[i + 1];
       const diff = next.score - curr.score;
       if (diff > 0 && (!bestRebound || diff > bestRebound.diff)) {
         bestRebound = { from: curr, to: next, diff };
@@ -69,34 +80,36 @@
     const insights = [];
 
     insights.push(
-      `최고점(Peak): '${peak.period} · ${peak.title}' (+${peak.score}점) / 최저점(Low): '${low.period} · ${low.title}' (${low.score > 0 ? "+" + low.score : low.score}점)`
+      `최고점(Peak): '${peak.age}세 · ${peak.title}' (+${peak.score}점) / 최저점(Low): '${low.age}세 · ${low.title}' (${low.score > 0 ? "+" + low.score : low.score}점)`
     );
 
     if (bestRebound) {
       const resourceNote = bestRebound.to.strength ? ` (작동한 힘: ${bestRebound.to.strength})` : "";
       insights.push(
-        `회복 탄력성 구간: '${bestRebound.from.period}(${bestRebound.from.score}점)'에서 '${bestRebound.to.period}(+${bestRebound.to.score}점)'로 +${bestRebound.diff}점 반등한 흐름이 돋보입니다.${resourceNote}`
+        `회복 탄력성 구간: '${bestRebound.from.age}세(${bestRebound.from.score}점)'에서 '${bestRebound.to.age}세(+${bestRebound.to.score}점)'로 +${bestRebound.diff}점 반등한 흐름이 돋보입니다.${resourceNote}`
       );
     }
 
-    const futurePts = sortedByTime.filter((p) => p.phase === "future");
-    const presentPt = sortedByTime.find((p) => p.phase === "present");
+    const futurePts = sortedByAge.filter((p) => p.phase === "future" || p.age > currentAge);
+    const presentPt =
+      sortedByAge.find((p) => p.phase === "present") ||
+      sortedByAge.filter((p) => p.age <= currentAge).slice(-1)[0];
 
     if (futurePts.length > 0 && presentPt) {
       const lastFuture = futurePts[futurePts.length - 1];
       const delta = lastFuture.score - presentPt.score;
       if (delta > 0) {
         insights.push(
-          `코칭 팁: 현재(${presentPt.score}점)에서 미래('${lastFuture.period}', +${lastFuture.score}점)로 +${delta}점 상승하는 방향을 그리고 있습니다. 이 상승을 만들 첫 연결고리를 아래 '작은 실험'에 적어보세요.`
+          `코칭 팁: 현재(${presentPt.age}세, ${presentPt.score}점)에서 미래('${lastFuture.age}세', +${lastFuture.score}점)로 +${delta}점 상승하는 방향을 그리고 있습니다. 이 상승을 만들 첫 연결고리를 아래 '작은 실험'에 적어보세요.`
         );
       } else {
         insights.push(
-          "코칭 팁: 미래 구간의 행복도를 한 단계 더 높인다면 어떤 장면이 추가될까요? 원하는 미래의 모습을 자유롭게 위로 끌어올려 보세요."
+          "코칭 팁: 미래 나이 구간의 행복도를 한 단계 더 높인다면 어떤 장면이 추가될까요? 원하는 미래의 모습을 자유롭게 위로 끌어올려 보세요."
         );
       }
     } else {
       insights.push(
-        "코칭 팁: 과거와 현재에 이어 '미래' 시점의 변곡점 1~2개를 추가하면 내가 바라는 삶의 방향이 더욱 선명해집니다."
+        `코칭 팁: 현재 나이(${currentAge}세) 이후의 '미래' 변곡점 1~2개를 추가하면 내가 바라는 인생 후반의 방향이 더욱 선명해집니다.`
       );
     }
 
@@ -104,15 +117,15 @@
   }
 
   /* ---------------------------------------------------------
-     2. 인터랙티브 SVG 인생 곡선 생성 (화면 & A4 인쇄 공용)
+     2. 인터랙티브 SVG 인생 곡선 생성 (0세 ~ 100세 기준)
   --------------------------------------------------------- */
-  function buildLifeGraphSVG(points, options = { isPrint: false, selectedId: null }) {
+  function buildLifeGraphSVG(points, currentAge = DEFAULT_CURRENT_AGE, options = { isPrint: false, selectedId: null }) {
     const isPrint = options.isPrint;
     const width = 660;
-    const height = 390;
+    const height = 400;
     const padL = 52;
-    const padR = 36;
-    const padT = 36;
+    const padR = 38;
+    const padT = 40;
     const padB = 54;
     const plotW = width - padL - padR;
     const plotH = height - padT - padB;
@@ -123,8 +136,9 @@
     const textColor = isPrint ? "#1c2220" : "#e9f1f4";
     const subColor = isPrint ? "#5a6561" : "#9fb2bc";
     const curveColor = isPrint ? "#265c4b" : "#82cbbd";
+    const haloColor = isPrint ? "#fafcfb" : "#111e27";
 
-    const toX = (pos) => +(padL + (Math.max(0, Math.min(100, pos)) / 100) * plotW).toFixed(1);
+    const toX = (age) => +(padL + (Math.max(0, Math.min(100, age)) / 100) * plotW).toFixed(1);
     const toY = (score) => +(zeroY - (Math.max(-5, Math.min(5, score)) / 5) * (plotH / 2)).toFixed(1);
 
     // Y축 눈금 (-5 ~ +5)
@@ -146,20 +160,39 @@
       })
       .join("");
 
-    // 미래 영역 배경 음영 (pos 72% 이후 영역 표시)
-    const futureStartX = toX(72);
+    // X축 나이 눈금 (0세 ~ 100세, 20세 간격)
+    const xAgeTicks = [0, 20, 40, 60, 80, 100]
+      .map((age) => {
+        const x = toX(age);
+        return `
+          <line x1="${x}" y1="${padT}" x2="${x}" y2="${height - padB}"
+                stroke="${gridColor}" stroke-width="0.9" stroke-dasharray="3,3" />
+          <text x="${x}" y="${height - padB + 16}" text-anchor="middle" font-size="10" font-weight="600" fill="${subColor}">
+            ${age}세
+          </text>
+        `;
+      })
+      .join("");
+
+    // 현재 나이 기준 미래 영역 음영 표시
+    const clampedCurAge = Math.max(5, Math.min(95, currentAge));
+    const futureStartX = toX(clampedCurAge);
     const futureZone = `
       <rect x="${futureStartX}" y="${padT}" width="${width - padR - futureStartX}" height="${plotH}"
-            fill="${isPrint ? "rgba(181,124,42,0.06)" : "rgba(230,198,138,0.06)"}" />
-      <text x="${width - padR - 8}" y="${padT + 14}" text-anchor="end" font-size="9.5" font-weight="700"
+            fill="${isPrint ? "rgba(181,124,42,0.06)" : "rgba(230,198,138,0.07)"}" />
+      <line x1="${futureStartX}" y1="${padT}" x2="${futureStartX}" y2="${height - padB}"
+            stroke="${isPrint ? "#9c671d" : "rgba(230,198,138,0.45)"}" stroke-width="1.2" stroke-dasharray="4,3" />
+      <text x="${futureStartX + 6}" y="${padT - 10}" font-size="9.5" font-weight="700"
             fill="${isPrint ? "#9c671d" : "#e6c68a"}">
-        FUTURE HORIZON →
+        현재(${clampedCurAge}세) 이후 FUTURE HORIZON →
       </text>
     `;
 
-    // 시간순 정렬 후 부드러운 곡선 경로 생성
-    const sorted = [...points].sort((a, b) => a.pos - b.pos);
-    const coords = sorted.map((p) => ({ ...p, cx: toX(p.pos), cy: toY(p.score) }));
+    // 나이순 정렬 후 부드러운 곡선 경로 생성
+    const sorted = [...points]
+      .map((p) => ({ ...p, age: getPointAge(p) }))
+      .sort((a, b) => a.age - b.age);
+    const coords = sorted.map((p) => ({ ...p, cx: toX(p.age), cy: toY(p.score) }));
 
     let curvePath = "";
     let areaPath = "";
@@ -174,17 +207,28 @@
       areaPath = `${curvePath} L ${coords[coords.length - 1].cx} ${zeroY} L ${coords[0].cx} ${zeroY} Z`;
     }
 
-    // 변곡점 노드 & 라벨
+    // 변곡점 노드 & 라벨 (좌우 경계 클램핑 및 상하 교차 배치)
     const nodeMarks = coords
       .map((pt, idx) => {
         const meta = PHASE_META[pt.phase] || PHASE_META.past;
         const fill = isPrint ? meta.printColor : meta.color;
         const isSelected = !isPrint && options.selectedId === pt.id;
-        // 라벨이 서로 겹치지 않도록 위/아래 번갈아 배치
-        const placeAbove = pt.score >= 0 ? idx % 2 === 0 || pt.score <= 1 : false;
-        const labelY = placeAbove ? pt.cy - 18 : pt.cy + 20;
+
+        const placeAbove = pt.score >= 3 ? false : pt.score <= -3 ? true : idx % 2 === 0;
+        const labelY = placeAbove ? pt.cy - 22 : pt.cy + 18;
         const scoreText = pt.score > 0 ? `+${pt.score}` : `${pt.score}`;
-        const shortTitle = pt.title.length > 11 ? pt.title.slice(0, 10) + "…" : pt.title;
+        const shortTitle = pt.title.length > 10 ? pt.title.slice(0, 9) + "…" : pt.title;
+
+        // 좌우 끝(0세, 100세 근처)에서 글자가 그래프 바깥으로 잘리지 않도록 정렬 보정
+        let anchor = "middle";
+        let lx = pt.cx;
+        if (pt.age <= 10) {
+          anchor = "start";
+          lx = Math.max(padL, pt.cx - 4);
+        } else if (pt.age >= 90) {
+          anchor = "end";
+          lx = Math.min(width - padR, pt.cx + 4);
+        }
 
         return `
           <g class="graph-node" data-id="${pt.id}" style="cursor:${isPrint ? "default" : "grab"};">
@@ -196,10 +240,12 @@
                 : ""
             }
             <circle cx="${pt.cx}" cy="${pt.cy}" r="6.5" fill="${fill}" stroke="${isPrint ? "#fff" : "#0e1a22"}" stroke-width="2" />
-            <text x="${pt.cx}" y="${labelY}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${textColor}">
-              ${escapeHTML(pt.period)} (${scoreText})
+            <text x="${lx}" y="${labelY}" text-anchor="${anchor}" font-size="10.2" font-weight="700"
+                  fill="${textColor}" stroke="${haloColor}" stroke-width="2.8" paint-order="stroke">
+              ${pt.age}세 (${scoreText})
             </text>
-            <text x="${pt.cx}" y="${labelY + 13}" text-anchor="middle" font-size="9.5" fill="${subColor}">
+            <text x="${lx}" y="${labelY + 12}" text-anchor="${anchor}" font-size="9.2"
+                  fill="${subColor}" stroke="${haloColor}" stroke-width="2.5" paint-order="stroke">
               ${escapeHTML(shortTitle)}
             </text>
           </g>
@@ -218,15 +264,14 @@
         </defs>
 
         ${futureZone}
+        ${xAgeTicks}
         ${yTicks}
 
-        <!-- X축 시간 흐름 안내 -->
+        <!-- X축 기준선 -->
         <line x1="${padL}" y1="${height - padB}" x2="${width - padR}" y2="${height - padB}" stroke="${axisColor}" stroke-width="1.2" />
-        <text x="${padL}" y="${height - 18}" font-size="10" fill="${subColor}">출생 / 과거</text>
-        <text x="${(padL + width - padR) / 2}" y="${height - 18}" text-anchor="middle" font-size="10" fill="${subColor}">
-          시간의 흐름 (점을 드래그해 위치·점수 조절 가능) →
+        <text x="${(padL + width - padR) / 2}" y="${height - 12}" text-anchor="middle" font-size="9.8" fill="${subColor}">
+          나이 흐름 (0세 ~ 100세 · 점을 드래그하여 나이·행복도 조절 가능)
         </text>
-        <text x="${width - padR}" y="${height - 18}" text-anchor="end" font-size="10" fill="${subColor}">미래</text>
 
         <!-- 곡선 면적 & 선 -->
         ${areaPath ? `<path d="${areaPath}" fill="url(#lifeAreaGrad-${isPrint ? "p" : "l"})" />` : ""}
@@ -244,6 +289,7 @@
   function mount(container) {
     state = {
       sessionId: null,
+      currentAge: DEFAULT_CURRENT_AGE,
       points: structuredClone(DEFAULT_POINTS),
       selectedId: DEFAULT_POINTS[3].id,
       questionIdx: 0,
@@ -257,16 +303,24 @@
 
     container.innerHTML = `
       <div class="graph-workspace">
-        <!-- 상단 타이틀 & 범례 -->
+        <!-- 상단 타이틀 & 현재 나이 설정 / 범례 -->
         <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:12px; padding-bottom:18px; border-bottom:1px solid var(--border); margin-bottom:24px;">
           <div>
             <span style="font-size:0.75rem; font-weight:700; letter-spacing:0.12em; color:var(--accent);">02 · REFLECTION</span>
             <h2 class="serif-heading" style="font-size:1.65rem; margin-top:4px;">Life Graph (인생 곡선)</h2>
             <p style="color:var(--text-muted); font-size:0.9rem; margin-top:4px;">
-              출생부터 미래까지의 <strong>시간 축(X)</strong> 위에 <strong>행복도(-5 ~ +5, Y)</strong>를 찍어 삶의 굴곡과 회복의 힘을 탐색합니다.
+              <strong>0세부터 100세까지의 나이 축(X)</strong> 위에 <strong>행복도(-5 ~ +5, Y)</strong>를 찍어 삶의 굴곡과 회복의 힘을 탐색합니다.
             </p>
           </div>
-          <div style="display:flex; flex-wrap:wrap; gap:12px; font-size:0.84rem;">
+
+          <div style="display:flex; flex-wrap:wrap; gap:14px; align-items:center; font-size:0.84rem;">
+            <label style="display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:999px; background:var(--bg-subtle); border:1px solid var(--border);">
+              <span style="color:var(--text-muted);">현재 나이:</span>
+              <input type="number" id="lg-current-age" min="1" max="99" value="${state.currentAge}"
+                style="width:48px; background:transparent; border:none; border-bottom:1px solid var(--accent); color:var(--accent); font-weight:700; text-align:center; font-size:0.92rem;" />
+              <span>세</span>
+            </label>
+
             ${Object.entries(PHASE_META)
               .map(
                 ([, meta]) => `
@@ -299,16 +353,20 @@
 
               <div style="display:grid; gap:10px;">
                 <div style="display:grid; grid-template-columns: 115px 1fr; gap:8px;">
-                  <input type="text" id="lg-new-period" class="text-input" placeholder="시기 (예: 28세)" />
-                  <input type="text" id="lg-new-title" class="text-input" placeholder="장면 / 사건 제목" />
+                  <div style="position:relative;">
+                    <input type="number" id="lg-new-age" min="0" max="100" value="30" class="text-input"
+                      placeholder="나이" style="padding-right:28px; font-weight:700;" />
+                    <span style="position:absolute; right:10px; top:50%; transform:translateY(-50%); font-size:0.84rem; color:var(--text-muted);">세</span>
+                  </div>
+                  <input type="text" id="lg-new-title" class="text-input" placeholder="장면 / 사건 제목 (예: 첫 직장 입사)" />
                 </div>
 
-                <div style="display:grid; grid-template-columns: 1fr 1fr 110px; gap:10px; align-items:end;">
+                <div style="display:grid; grid-template-columns: 1fr 1fr 105px; gap:10px; align-items:end;">
                   <div>
                     <label style="display:block; font-size:0.78rem; color:var(--text-muted); margin-bottom:4px;">
-                      시간 위치: <strong id="lg-new-pos-val" style="color:var(--text-main);">60%</strong>
+                      나이 슬라이더: <strong id="lg-new-age-label" style="color:var(--text-main);">30세</strong>
                     </label>
-                    <input type="range" id="lg-new-pos" min="0" max="100" value="60" style="width:100%; accent-color:#82cbbd;" />
+                    <input type="range" id="lg-new-age-slider" min="0" max="100" value="30" style="width:100%; accent-color:#82cbbd;" />
                   </div>
                   <div>
                     <label style="display:block; font-size:0.78rem; color:var(--text-muted); margin-bottom:4px;">
@@ -336,8 +394,8 @@
 
             <div>
               <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                <strong style="font-size:0.9rem;">시간순 변곡점 목록 (<span id="lg-count">0</span>개)</strong>
-                <span style="font-size:0.78rem; color:var(--text-muted);">행복도·배움 즉시 수정 가능</span>
+                <strong style="font-size:0.9rem;">나이순 변곡점 목록 (<span id="lg-count">0</span>개)</strong>
+                <span style="font-size:0.78rem; color:var(--text-muted);">나이·행복도·배움 즉시 수정 가능</span>
               </div>
               <div id="lg-point-list" style="display:grid; gap:10px; max-height:360px; overflow-y:auto; padding-right:4px;"></div>
             </div>
@@ -386,7 +444,7 @@
                      🔒 코치 관찰 메모 (비공개 · PDF 출력 시 포함 여부 선택 가능)
                    </label>
                    <textarea id="lg-coach-note" rows="2" class="text-input"
-                     placeholder="내담자가 특정 시기를 설명할 때의 목소리 톤, 자부심이 느껴진 지점을 기록하세요."></textarea>
+                     placeholder="내담자가 특정 나이를 설명할 때의 목소리 톤, 자부심이 느껴진 지점을 기록하세요."></textarea>
                  </div>`
               : ""
           }
@@ -406,12 +464,12 @@
 
   function renderCanvas() {
     const box = document.getElementById("graph-canvas-box");
-    box.innerHTML = buildLifeGraphSVG(state.points, { isPrint: false, selectedId: state.selectedId });
+    box.innerHTML = buildLifeGraphSVG(state.points, state.currentAge, { isPrint: false, selectedId: state.selectedId });
     attachDragHandlers();
   }
 
   /* ---------------------------------------------------------
-     4. 변곡점 드래그 이동 (X축 시간 위치 & Y축 행복도 동시 조절)
+     4. 변곡점 드래그 이동 (X축 나이 0~100세 & Y축 행복도 동시 조절)
   --------------------------------------------------------- */
   function attachDragHandlers() {
     const svg = document.getElementById("graph-live-svg");
@@ -419,11 +477,11 @@
 
     let draggingPt = null;
     const padL = 52;
-    const padR = 36;
-    const padT = 36;
+    const padR = 38;
+    const padT = 40;
     const padB = 54;
     const plotW = 660 - padL - padR;
-    const plotH = 390 - padT - padB;
+    const plotH = 400 - padT - padB;
     const zeroY = padT + plotH / 2;
 
     svg.querySelectorAll(".graph-node").forEach((nodeEl) => {
@@ -440,13 +498,19 @@
         if (!draggingPt) return;
         const rect = svg.getBoundingClientRect();
         const svgX = ((e.clientX - rect.left) / rect.width) * 660;
-        const svgY = ((e.clientY - rect.top) / rect.height) * 390;
+        const svgY = ((e.clientY - rect.top) / rect.height) * 400;
 
-        const newPos = Math.round(((svgX - padL) / plotW) * 100);
+        const newAge = Math.round(((svgX - padL) / plotW) * 100);
         const newScore = Math.round(((zeroY - svgY) / (plotH / 2)) * 5);
 
-        draggingPt.pos = Math.max(0, Math.min(100, newPos));
+        draggingPt.age = Math.max(0, Math.min(100, newAge));
         draggingPt.score = Math.max(-5, Math.min(5, newScore));
+        draggingPt.phase =
+          draggingPt.age < state.currentAge
+            ? "past"
+            : draggingPt.age === state.currentAge
+            ? "present"
+            : "future";
 
         renderCanvas();
         renderInsights();
@@ -464,7 +528,9 @@
   function renderPointList() {
     const listEl = document.getElementById("lg-point-list");
     const countEl = document.getElementById("lg-count");
-    const sorted = [...state.points].sort((a, b) => a.pos - b.pos);
+    const sorted = [...state.points]
+      .map((p) => ({ ...p, age: getPointAge(p) }))
+      .sort((a, b) => a.age - b.age);
     countEl.textContent = sorted.length;
 
     listEl.innerHTML = sorted
@@ -475,11 +541,16 @@
 
         return `
           <div style="padding:12px 14px; border-radius:12px; background:var(--bg-subtle); border:1.5px solid ${isSelected ? meta.color : "var(--border)"};">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
-              <div style="display:flex; align-items:center; gap:8px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                 <span style="font-size:0.75rem; font-weight:700; padding:2px 8px; border-radius:999px; background:rgba(255,255,255,0.1); color:${meta.color};">
-                  ${meta.label} · ${escapeHTML(pt.period)}
+                  ${meta.label}
                 </span>
+                <label style="display:inline-flex; align-items:center; gap:3px; font-size:0.86rem; font-weight:700; color:var(--text-main);">
+                  <input type="number" min="0" max="100" value="${pt.age}" data-id="${pt.id}" class="lg-item-age"
+                    style="width:46px; padding:2px 4px; border-radius:6px; border:1px solid var(--border-strong); background:rgba(255,255,255,0.08); color:var(--text-main); font-weight:700; text-align:center;" />
+                  <span>세</span>
+                </label>
                 <strong style="font-size:0.93rem;">${escapeHTML(pt.title)}</strong>
               </div>
               <button type="button" class="btn-del-pt btn-text" data-id="${pt.id}" style="color:#e58b84; text-decoration:none;">삭제</button>
@@ -498,6 +569,19 @@
         `;
       })
       .join("");
+
+    listEl.querySelectorAll(".lg-item-age").forEach((inp) => {
+      inp.addEventListener("change", (e) => {
+        const target = state.points.find((p) => p.id === e.target.dataset.id);
+        if (target) {
+          const v = Math.max(0, Math.min(100, Number(e.target.value) || 0));
+          target.age = v;
+          target.phase =
+            v < state.currentAge ? "past" : v === state.currentAge ? "present" : "future";
+          refreshAll();
+        }
+      });
+    });
 
     listEl.querySelectorAll(".lg-item-score").forEach((slider) => {
       slider.addEventListener("input", (e) => {
@@ -527,34 +611,51 @@
   }
 
   function renderInsights() {
-    const analysis = analyzeLifeGraph(state.points);
+    const analysis = analyzeLifeGraph(state.points, state.currentAge);
     document.getElementById("graph-insight-list").innerHTML = analysis.insights
       .map((txt) => `<li>${escapeHTML(txt)}</li>`)
       .join("");
   }
 
   function bindWorkspaceEvents() {
-    const posSlider = document.getElementById("lg-new-pos");
-    const posVal = document.getElementById("lg-new-pos-val");
+    const curAgeInput = document.getElementById("lg-current-age");
+    curAgeInput.addEventListener("input", () => {
+      const val = Math.max(1, Math.min(99, Number(curAgeInput.value) || DEFAULT_CURRENT_AGE));
+      state.currentAge = val;
+      renderCanvas();
+      renderInsights();
+    });
+
+    const ageNumInput = document.getElementById("lg-new-age");
+    const ageSlider = document.getElementById("lg-new-age-slider");
+    const ageLabel = document.getElementById("lg-new-age-label");
+    const phaseSelect = document.getElementById("lg-new-phase");
     const scoreSlider = document.getElementById("lg-new-score");
     const scoreVal = document.getElementById("lg-new-score-val");
 
-    posSlider.addEventListener("input", () => {
-      posVal.textContent = `${posSlider.value}%`;
-    });
+    const syncNewAge = (rawVal) => {
+      const age = Math.max(0, Math.min(100, Number(rawVal) || 0));
+      ageNumInput.value = age;
+      ageSlider.value = age;
+      ageLabel.textContent = `${age}세`;
+      phaseSelect.value =
+        age < state.currentAge ? "past" : age === state.currentAge ? "present" : "future";
+    };
+
+    ageNumInput.addEventListener("input", () => syncNewAge(ageNumInput.value));
+    ageSlider.addEventListener("input", () => syncNewAge(ageSlider.value));
+
     scoreSlider.addEventListener("input", () => {
       const v = Number(scoreSlider.value);
       scoreVal.textContent = v > 0 ? `+${v}` : `${v}`;
     });
 
     const addPoint = () => {
-      const periodInput = document.getElementById("lg-new-period");
       const titleInput = document.getElementById("lg-new-title");
       const strengthInput = document.getElementById("lg-new-strength");
-      const phaseSelect = document.getElementById("lg-new-phase");
-
-      const period = periodInput.value.trim() || "변곡점";
+      const age = Math.max(0, Math.min(100, Number(ageNumInput.value) || 0));
       const title = titleInput.value.trim();
+
       if (!title) {
         titleInput.focus();
         return;
@@ -562,10 +663,9 @@
 
       const newPt = {
         id: "pt_" + Date.now(),
-        period,
+        age,
         title,
         phase: phaseSelect.value,
-        pos: Number(posSlider.value),
         score: Number(scoreSlider.value),
         strength: strengthInput.value.trim()
       };
@@ -573,7 +673,6 @@
       state.points.push(newPt);
       state.selectedId = newPt.id;
 
-      periodInput.value = "";
       titleInput.value = "";
       strengthInput.value = "";
       refreshAll();
@@ -612,17 +711,19 @@
   --------------------------------------------------------- */
   function getPrintVisualHTML(session) {
     const points = session?.data?.points || state.points;
-    const svgHTML = buildLifeGraphSVG(points, { isPrint: true });
+    const curAge = session?.data?.currentAge ?? state.currentAge;
+    const svgHTML = buildLifeGraphSVG(points, curAge, { isPrint: true });
 
     const rowsHTML = [...points]
-      .sort((a, b) => a.pos - b.pos)
+      .map((p) => ({ ...p, age: getPointAge(p) }))
+      .sort((a, b) => a.age - b.age)
       .map((pt) => {
         const meta = PHASE_META[pt.phase] || PHASE_META.past;
         const scoreLabel = pt.score > 0 ? `+${pt.score}` : `${pt.score}`;
         return `
           <tr>
             <td style="text-align:center;">${meta.label}</td>
-            <td><strong>${escapeHTML(pt.period)}</strong></td>
+            <td style="text-align:center;"><strong>${pt.age}세</strong></td>
             <td>${escapeHTML(pt.title)}</td>
             <td style="text-align:center; font-weight:700; color:${pt.score >= 0 ? "#265c4b" : "#b0433b"};">${scoreLabel}</td>
             <td>${escapeHTML(pt.strength || "—")}</td>
@@ -638,8 +739,8 @@
           <thead>
             <tr style="background:#eef3f1;">
               <th style="width:10%; text-align:center;">구분</th>
-              <th style="width:14%;">시기</th>
-              <th style="width:28%;">장면 / 사건</th>
+              <th style="width:12%; text-align:center;">나이</th>
+              <th style="width:30%;">장면 / 사건</th>
               <th style="width:12%; text-align:center;">행복도</th>
               <th>나를 지탱한 힘 / 배움</th>
             </tr>
@@ -654,7 +755,7 @@
      6. 로컬 DB 저장용 페이로드 반환
   --------------------------------------------------------- */
   function getSessionPayload() {
-    const analysis = analyzeLifeGraph(state.points);
+    const analysis = analyzeLifeGraph(state.points, state.currentAge);
     return {
       sessionId: state.sessionId,
       userName: AppState.userName,
@@ -663,6 +764,7 @@
       toolType: "graph",
       toolLabel: "Life Graph (인생 곡선)",
       data: {
+        currentAge: state.currentAge,
         points: structuredClone(state.points)
       },
       insightSummary: analysis.insights,
@@ -675,7 +777,7 @@
         smallStep: state.smallStep
       },
       coachNote: state.coachNote,
-      printVisualHTML: getPrintVisualHTML({ data: { points: state.points } })
+      printVisualHTML: getPrintVisualHTML({ data: { points: state.points, currentAge: state.currentAge } })
     };
   }
 
