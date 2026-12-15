@@ -1,6 +1,6 @@
 /**
  * my life — 메인 애플리케이션 컨트롤러
- * (시안 A 새벽 호수 + 시안 C 명조 서체 + 30초 피아노 사색 엔진)
+ * (시안 A 새벽 호수 + 시안 C 명조 서체 + 페이드인·아웃 무한 반복 피아노 엔진)
  * Created by Monk studio · v1.0.0
  */
 
@@ -19,7 +19,7 @@ const AppState = {
 
 const TOOL_LABELS = {
   wheel: "Life Balance Wheel (삶의 수레바퀴)",
-  mindmap: "Mind Map (뇌 지도)",
+  mindmap: "Mind Map (두뇌 구조도)",
   graph: "Life Graph (인생 곡선)",
   value: "My Value (핵심 가치)",
   energy: "My Energy Map (에너지 지도)",
@@ -93,7 +93,7 @@ function initLakeRipples() {
 }
 
 /* ---------------------------------------------------------
-   2. 30초 사색용 피아노 연주 엔진
+   2. 사색용 피아노 연주 엔진 (페이드인·페이드아웃 무한 반복)
 --------------------------------------------------------- */
 function initContemplationPiano() {
   const btnIntroSound = document.getElementById("btn-intro-sound");
@@ -188,16 +188,20 @@ function initContemplationPiano() {
     const reverb = createWarmReverb(audioCtx);
     reverb.connect(audioCtx.destination);
 
-    pianoScore.forEach(([timeSec, freq, dur, vel]) => {
-      const t = setTimeout(() => {
-        if (AppState.soundPlaying) {
-          triggerPianoKey(audioCtx, reverb, freq, dur, vel);
-        }
-      }, timeSec * 1000);
-      scheduledTimers.push(t);
-    });
+    const playLoop = () => {
+      if (!AppState.soundPlaying) return;
+      pianoScore.forEach(([timeSec, freq, dur, vel]) => {
+        const t = setTimeout(() => {
+          if (AppState.soundPlaying) {
+            triggerPianoKey(audioCtx, reverb, freq, dur, vel);
+          }
+        }, timeSec * 1000);
+        scheduledTimers.push(t);
+      });
+      autoStopTimer = setTimeout(playLoop, 31000);
+    };
 
-    autoStopTimer = setTimeout(() => stopAllSound(), 30500);
+    playLoop();
   }
 
   function stopAllSound() {
@@ -208,6 +212,8 @@ function initContemplationPiano() {
     clearInterval(mp3FadeInterval);
 
     if (externalAudio) {
+      externalAudio.ontimeupdate = null;
+      externalAudio.onended = null;
       externalAudio.pause();
       externalAudio.currentTime = 0;
     }
@@ -217,12 +223,12 @@ function initContemplationPiano() {
   function updateSoundUI() {
     if (AppState.soundPlaying) {
       btnIntroSound.classList.add("playing");
-      soundLabel.textContent = "피아노 연주 중 (30초)";
+      soundLabel.textContent = "피아노 연주 중 (반복)";
       btnHeaderSound.textContent = "🎵 연주 중";
     } else {
       btnIntroSound.classList.remove("playing");
-      soundLabel.textContent = "30초 피아노 듣기";
-      btnHeaderSound.textContent = "🎵 30초 피아노";
+      soundLabel.textContent = "피아노 반복 듣기";
+      btnHeaderSound.textContent = "🎵 피아노 듣기";
     }
   }
 
@@ -244,8 +250,34 @@ function initContemplationPiano() {
   function startSound(isAutoAttempt = false) {
     if (AppState.soundPlaying) return;
 
-    externalAudio.volume = 0.85;
+    const maxVolume = 0.85;
+    externalAudio.volume = 0.05;
     externalAudio.currentTime = 0;
+
+    // 시작 1.5초 페이드인 & 종료 3초 전 페이드아웃 자동 조절
+    externalAudio.ontimeupdate = () => {
+      if (!AppState.soundPlaying) return;
+      const cur = externalAudio.currentTime;
+      const dur = externalAudio.duration;
+      if (!Number.isFinite(dur) || dur <= 5) return;
+
+      if (cur < 1.5) {
+        externalAudio.volume = Math.min(maxVolume, Math.max(0.05, (cur / 1.5) * maxVolume));
+      } else if (dur - cur <= 3.0) {
+        externalAudio.volume = Math.max(0.01, ((dur - cur) / 3.0) * maxVolume);
+      } else {
+        externalAudio.volume = maxVolume;
+      }
+    };
+
+    // 페이드아웃 후 곡이 끝나면 사용자가 끄기 전까지 자연스럽게 다시 시작
+    externalAudio.onended = () => {
+      if (!AppState.soundPlaying) return;
+      externalAudio.volume = 0.05;
+      externalAudio.currentTime = 0;
+      externalAudio.play().catch(() => stopAllSound());
+    };
+
     const playPromise = externalAudio.play();
 
     if (playPromise !== undefined) {
@@ -254,17 +286,6 @@ function initContemplationPiano() {
           removeFirstGestureListener();
           AppState.soundPlaying = true;
           updateSoundUI();
-
-          externalAudio.onended = () => stopAllSound();
-          autoStopTimer = setTimeout(() => {
-            mp3FadeInterval = setInterval(() => {
-              if (externalAudio.volume > 0.05) {
-                externalAudio.volume = Math.max(0, externalAudio.volume - 0.05);
-              } else {
-                stopAllSound();
-              }
-            }, 150);
-          }, 27000);
         })
         .catch(() => {
           if (isAutoAttempt) {
