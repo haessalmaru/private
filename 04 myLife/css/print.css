@@ -1,0 +1,210 @@
+/* =========================================================
+   my life — A4 용지 전용 PDF 출력 스타일 (@media print)
+   Created by Monk studio · v1.0.0
+========================================================= */
+@page {
+  size: A4 portrait;
+  margin: 13mm 15mm;
+}
+
+@media print {
+  /* 화면용 UI 및 배경 효과 모두 숨김 */
+  #app-header,
+  #app-main,
+  #ambient-canvas,
+  .ambient-vignette,
+  #pdf-export-modal,
+  #mylife-toast {
+    display: none !important;
+  }
+
+  html, body {
+    background: #ffffff !important;
+    color: #1c2220 !important;
+    font-family: "Pretendard", "Malgun Gothic", sans-serif;
+    font-size: 10pt;
+    line-height: 1.5;
+    margin: 0;
+    padding: 0;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  #print-report-container {
+    display: block !important;
+    width: 100%;
+  }
+
+  .print-sheet {
+    display: flex;
+    flex-direction: column;
+    min-height: 266mm; /* A4 세로 영역 내 하단 푸터 고정 배치 */
+  }
+
+  /* 상단 헤더 */
+  .print-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding-bottom: 10pt;
+    margin-bottom: 14pt;
+    border-bottom: 2pt solid #26483e;
+  }
+
+  .print-app-badge {
+    font-size: 7.5pt;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: #2f5d50;
+    margin-bottom: 3pt;
+  }
+
+  .print-tool-title {
+    font-family: "Noto Serif KR", Georgia, serif;
+    font-size: 16pt;
+    font-weight: 700;
+    color: #161b19;
+    margin: 0;
+  }
+
+  .print-meta-table {
+    border-collapse: collapse;
+    font-size: 8.5pt;
+  }
+
+  .print-meta-table th {
+    text-align: right;
+    color: #5a6561;
+    font-weight: 600;
+    padding: 1.5pt 8pt 1.5pt 0;
+  }
+
+  .print-meta-table td {
+    text-align: left;
+    color: #1c2220;
+    padding: 1.5pt 0;
+  }
+
+  /* 섹션 공통 */
+  .print-section {
+    margin-bottom: 12pt;
+    break-inside: avoid;
+  }
+
+  .print-section-title {
+    font-size: 9.5pt;
+    font-weight: 700;
+    color: #26483e;
+    border-left: 3pt solid #2f5d50;
+    padding-left: 7pt;
+    margin-bottom: 6pt;
+  }
+
+  .print-visual-box {
+    border: 1pt solid #d4dcd8;
+    border-radius: 6pt;
+    padding: 10pt;
+    background: #fafcfb;
+  }
+
+  .print-insight-list {
+    margin: 0;
+    padding-left: 16pt;
+    font-size: 9.2pt;
+    color: #252c29;
+  }
+
+  .print-insight-list li {
+    margin-bottom: 3pt;
+  }
+
+  .print-prompt-quote {
+    font-weight: 600;
+    color: #26483e;
+    font-size: 9.2pt;
+    margin-bottom: 4pt;
+  }
+
+  .print-note-box {
+    border: 1pt solid #d4dcd8;
+    border-radius: 6pt;
+    padding: 9pt 11pt;
+    min-height: 44pt;
+    font-size: 9.3pt;
+    background: #ffffff;
+  }
+
+  .print-placeholder {
+    color: #8b9691;
+    font-style: italic;
+  }
+
+  /* 오늘의 발견 & 작은 실험 2단 그리드 */
+  .print-takeaway-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10pt;
+  }
+
+  .print-takeaway-card {
+    border: 1pt solid #c4d3cc;
+    border-radius: 6pt;
+    padding: 8pt 10pt;
+    background: #f3f7f5;
+  }
+
+  .print-takeaway-label {
+    display: block;
+    font-size: 8pt;
+    font-weight: 700;
+    color: #2f5d50;
+    margin-bottom: 3pt;
+  }
+
+  .print-takeaway-card p {
+    font-size: 9.2pt;
+    margin: 0;
+  }
+
+  /* 코치 비공개 메모 박스 */
+  .print-coach-box {
+    border: 1pt dashed #b0894c;
+    border-radius: 6pt;
+    padding: 8pt 10pt;
+    background: #fdfaf3;
+  }
+
+  .print-coach-box .print-section-title {
+    color: #8c6628;
+    border-left-color: #b0894c;
+  }
+
+  .print-data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 8.8pt;
+  }
+
+  .print-data-table th,
+  .print-data-table td {
+    border-bottom: 0.5pt solid #e1e7e4;
+    padding: 4pt 6pt;
+    text-align: left;
+  }
+
+  .print-data-table th {
+    width: 28%;
+    color: #4f5b57;
+  }
+
+  /* 하단 푸터 (Monk studio 서명) */
+  .print-footer {
+    margin-top: auto;
+    padding-top: 8pt;
+    border-top: 1pt solid #cfd8d4;
+    display: flex;
+    justify-content: space-between;
+    font-size: 8pt;
+    color: #5a6561;
+  }
+}
