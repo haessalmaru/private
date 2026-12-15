@@ -1,0 +1,585 @@
+/* =========================================================
+   my life — 시안 A (새벽 호수 시인성) + 시안 C (명조 서체 조화)
+   Created by Monk studio
+========================================================= */
+:root {
+  --bg-page: #111d26;
+  --bg-gradient: radial-gradient(circle at 50% 18%, #1e3747 0%, #142430 52%, #0c161e 100%);
+  --bg-card: rgba(255, 255, 255, 0.09);
+  --bg-card-elevated: rgba(255, 255, 255, 0.13);
+  --bg-subtle: rgba(255, 255, 255, 0.06);
+  --text-main: #f3f7f9;
+  --text-muted: #b5c6d0;
+  --accent: #82cbbd;
+  --accent-light: rgba(130, 203, 189, 0.18);
+  --accent-hover: #9bd9cd;
+  --warm-gold: #e6c68a;
+  --border: rgba(255, 255, 255, 0.16);
+  --border-strong: rgba(255, 255, 255, 0.28);
+  --header-bg: rgba(12, 22, 30, 0.82);
+  --font-serif: "Noto Serif KR", Georgia, serif;
+  --font-sans: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --shadow-card: 0 18px 44px rgba(4, 10, 16, 0.38);
+  --card-blur: 18px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--bg-gradient);
+  background-color: var(--bg-page);
+  color: var(--text-main);
+  line-height: 1.65;
+  min-height: 100vh;
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: hidden;
+}
+
+/* 배경 호수 물결 Canvas */
+.ambient-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.ambient-vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at center, transparent 50%, rgba(5, 11, 16, 0.45) 100%);
+}
+
+#app-header,
+#app-main {
+  position: relative;
+  z-index: 1;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.view {
+  display: none;
+  animation: fadeIn 0.4s ease;
+}
+.view.active {
+  display: block;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.serif-heading {
+  font-family: var(--font-serif);
+}
+
+/* =========================================================
+   버튼 & 공통 UI
+========================================================= */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 12px 20px;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.2s ease;
+}
+.btn-sm {
+  padding: 8px 13px;
+  font-size: 0.84rem;
+}
+
+.btn-primary {
+  background-color: var(--accent);
+  color: #0d1a22;
+}
+.btn-primary:hover {
+  background-color: var(--accent-hover);
+  transform: translateY(-1px);
+}
+
+.btn-outline {
+  background-color: var(--bg-card);
+  border-color: var(--border-strong);
+  color: var(--text-main);
+}
+.btn-outline:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-muted);
+  padding: 10px 14px;
+}
+.btn-ghost:hover {
+  background-color: var(--bg-subtle);
+  color: var(--text-main);
+}
+
+.btn-full {
+  width: 100%;
+  padding: 15px 20px;
+  font-size: 1.02rem;
+}
+
+/* 상단 내비게이션 */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 28px;
+  background-color: var(--header-bg);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
+}
+
+.header-left, .header-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: none;
+  font-family: var(--font-serif);
+  font-size: 1.32rem;
+  font-weight: 700;
+  color: var(--text-main);
+  cursor: pointer;
+}
+
+.logo-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background-color: var(--accent);
+}
+
+.badge {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+.badge-self {
+  background-color: var(--accent-light);
+  color: var(--accent);
+}
+.badge-coaching {
+  background-color: rgba(230, 198, 138, 0.2);
+  color: var(--warm-gold);
+}
+
+.user-pill {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-main);
+  background: var(--bg-subtle);
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+}
+
+/* =========================================================
+   VIEW 1: 도입 화면
+========================================================= */
+.intro-container {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 44px 20px 36px;
+  text-align: center;
+}
+
+.intro-brand .eyebrow {
+  font-size: 0.74rem;
+  letter-spacing: 0.16em;
+  color: var(--accent);
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.intro-brand h1 {
+  font-family: var(--font-serif);
+  font-size: 2.85rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin-bottom: 8px;
+}
+
+.intro-brand .subtitle {
+  color: var(--text-muted);
+  font-size: 1rem;
+}
+
+/* 호흡 & 30초 피아노 사색 바 */
+.contemplation-bar {
+  margin: 24px auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--bg-card);
+  backdrop-filter: blur(var(--card-blur));
+  border: 1px solid var(--border);
+}
+
+.breath-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding-left: 4px;
+}
+
+.breath-pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+  animation: gentlePulse 10s ease-in-out infinite;
+}
+
+@keyframes gentlePulse {
+  0%, 100% { transform: scale(0.8); opacity: 0.45; }
+  45% { transform: scale(1.45); opacity: 1; }
+  60% { transform: scale(1.45); opacity: 1; }
+}
+
+.breath-text {
+  font-size: 0.86rem;
+  color: var(--text-muted);
+}
+
+.sound-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-main);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.sound-toggle-btn:hover {
+  border-color: var(--accent);
+}
+.sound-toggle-btn.playing {
+  border-color: var(--accent);
+  background: var(--accent-light);
+  color: var(--accent);
+}
+
+/* 설정 카드 */
+.setup-card {
+  background: var(--bg-card);
+  backdrop-filter: blur(var(--card-blur));
+  border: 1px solid var(--border-strong);
+  border-radius: 20px;
+  padding: 28px;
+  text-align: left;
+  box-shadow: var(--shadow-card);
+}
+
+.mode-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.mode-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+  background: var(--bg-subtle);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.mode-btn strong {
+  font-size: 0.95rem;
+  color: var(--text-main);
+}
+.mode-btn span {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.mode-btn.active {
+  border-color: var(--accent);
+  background: var(--accent-light);
+}
+.mode-btn.active strong {
+  color: var(--accent);
+}
+
+.form-group {
+  margin-bottom: 18px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 0.88rem;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.label-hint {
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.text-input {
+  width: 100%;
+  padding: 13px 15px;
+  font-size: 1rem;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  transition: border-color 0.2s;
+}
+.text-input::placeholder {
+  color: rgba(255, 255, 255, 0.45);
+}
+.text-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.emotion-palette {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.emotion-chip {
+  padding: 8px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  color: var(--text-main);
+  font-size: 0.86rem;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.emotion-chip.selected {
+  background: var(--accent);
+  color: #0d1a22;
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+.intro-footer {
+  margin-top: 22px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+/* =========================================================
+   VIEW 2: 3대 방향 허브 (시안 C 명조 서체 적용으로 깊이감 강화)
+========================================================= */
+.hub-container {
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 36px 24px 60px;
+}
+
+.hub-greeting {
+  margin-bottom: 30px;
+}
+
+.hub-kicker {
+  display: inline-block;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+
+.hub-greeting h2 {
+  font-family: var(--font-serif);
+  font-size: 1.82rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin-bottom: 6px;
+}
+.hub-greeting p {
+  color: var(--text-muted);
+}
+
+.pillars-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+}
+
+.pillar-card {
+  background: var(--bg-card);
+  backdrop-filter: blur(var(--card-blur));
+  border: 1px solid var(--border-strong);
+  border-radius: 20px;
+  padding: 26px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+}
+
+.pillar-header {
+  padding-bottom: 16px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.pillar-step {
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+}
+
+.pillar-header h3 {
+  font-family: var(--font-serif);
+  font-size: 1.38rem;
+  font-weight: 700;
+  margin: 5px 0 6px;
+}
+.pillar-header p {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+.tool-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tool-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 15px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.22s ease;
+}
+.tool-item:hover {
+  border-color: var(--accent);
+  background: var(--bg-card-elevated);
+  transform: translateY(-2px);
+}
+
+.tool-icon {
+  font-size: 1.6rem;
+  flex-shrink: 0;
+}
+
+.tool-info {
+  flex: 1;
+}
+.tool-info strong {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: 1.02rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+.tool-info span {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-top: 3px;
+}
+
+.tool-arrow {
+  font-size: 1.1rem;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* =========================================================
+   VIEW 3 & 4: 워크스페이스 & 아카이브
+========================================================= */
+.workspace-container, .archive-container {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.workspace-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.workspace-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.workspace-mount, .placeholder-box {
+  background: var(--bg-card);
+  backdrop-filter: blur(var(--card-blur));
+  border: 1px solid var(--border-strong);
+  border-radius: 20px;
+  padding: 32px;
+  min-height: 420px;
+  box-shadow: var(--shadow-card);
+}
+
+@media (max-width: 920px) {
+  .pillars-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .contemplation-bar {
+    border-radius: 16px;
+    justify-content: center;
+  }
+}

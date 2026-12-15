@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="theme-a">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>my life — 디지털 자기성찰 &amp; 코칭 노트</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/print.css" media="print" />
+</head>
+<body>
+  <!-- 새벽 호수의 동심원 물결 Canvas -->
+  <canvas id="ambient-canvas" class="ambient-canvas" aria-hidden="true"></canvas>
+  <div class="ambient-vignette" aria-hidden="true"></div>
+
+  <!-- 선택 사항: assets/piano.mp3 파일을 넣으면 자동 재생되는 오디오 태그 -->
+<audio id="bg-piano-audio" src="assets/piano.mp3" preload="auto"></audio>
+
+  <!-- 상단 공통 내비게이션 (허브/워크스페이스 진입 후 표시) -->
+  <header id="app-header" class="app-header hidden">
+    <div class="header-left">
+      <button id="btn-home" class="brand-logo" type="button" title="허브로 이동">
+        <span class="logo-dot"></span>
+        <span>my life</span>
+      </button>
+      <span id="badge-mode" class="badge badge-self">혼자 성찰</span>
+      <span id="badge-user" class="user-pill">이름 없음</span>
+    </div>
+    <div class="header-right">
+      <button id="btn-header-sound" class="btn btn-ghost btn-sm" type="button" title="30초 피아노 사색">
+        🎵 30초 피아노
+      </button>
+      <button id="btn-archive" class="btn btn-ghost" type="button">아카이브</button>
+      <button id="btn-new-session" class="btn btn-outline" type="button">새 세션 / 전환</button>
+    </div>
+  </header>
+
+  <main id="app-main">
+    <!-- =========================================================
+         VIEW 1: 도입 화면 (새벽 호수 + 30초 피아노 + 사용자 설정)
+    ========================================================== -->
+    <section id="view-intro" class="view active">
+      <div class="intro-container">
+        <div class="intro-brand">
+          <p class="eyebrow">DIGITAL REFLECTION &amp; COACHING NOTE</p>
+          <h1>my life</h1>
+          <p class="subtitle">잠시 속도를 늦추고, 지금 여기의 나를 만납니다.</p>
+        </div>
+
+        <!-- 호흡 가이드 & 30초 피아노 사색 바 -->
+        <div class="contemplation-bar">
+          <div class="breath-status">
+            <span class="breath-pulse-dot"></span>
+            <span id="breath-text" class="breath-text">잔잔한 물결을 바라보며 숨을 들이마십니다</span>
+          </div>
+          <button id="btn-intro-sound" class="sound-toggle-btn" type="button">
+            <span>🎵</span>
+            <span id="sound-label">30초 피아노 듣기</span>
+          </button>
+        </div>
+
+        <!-- 세션 설정 카드 -->
+        <div class="setup-card">
+          <!-- 모드 선택 -->
+          <div class="mode-switch" role="group" aria-label="사용 모드 선택">
+            <button type="button" class="mode-btn active" data-mode="self">
+              <strong>혼자 성찰하기</strong>
+              <span>나만의 내면 정리</span>
+            </button>
+            <button type="button" class="mode-btn" data-mode="coaching">
+              <strong>코칭 세션 진행</strong>
+              <span>내담자와 함께 탐색</span>
+            </button>
+          </div>
+
+          <!-- 이름 입력 -->
+          <div class="form-group">
+            <label for="input-username" id="label-username">오늘 이야기를 나눌 이름</label>
+            <input
+              type="text"
+              id="input-username"
+              class="text-input"
+              placeholder="예: 홍길동 (또는 닉네임)"
+              autocomplete="off"
+            />
+          </div>
+
+          <!-- 감정 날씨 체크인 (선택) -->
+          <div class="form-group">
+            <label>지금 마음의 날씨 <span class="label-hint">(선택)</span></label>
+            <div id="emotion-palette" class="emotion-palette">
+              <button type="button" class="emotion-chip" data-emotion="평온함">🌿 평온함</button>
+              <button type="button" class="emotion-chip" data-emotion="설렘·기대">☀️ 설렘·기대</button>
+              <button type="button" class="emotion-chip" data-emotion="감사·충만">✨ 감사·충만</button>
+              <button type="button" class="emotion-chip" data-emotion="복잡·분주">🌀 복잡·분주</button>
+              <button type="button" class="emotion-chip" data-emotion="피로·소진">🔋 피로·소진</button>
+              <button type="button" class="emotion-chip" data-emotion="막막·불안">🌫️ 막막·불안</button>
+            </div>
+          </div>
+
+          <button id="btn-start" class="btn btn-primary btn-full" type="button">
+            성찰 공간으로 들어가기 →
+          </button>
+        </div>
+
+        <footer class="intro-footer">
+          Created by <strong>Monk studio</strong> · v1.0.0
+        </footer>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         VIEW 2: 3대 방향 허브 (Awareness / Reflection / Direction)
+    ========================================================== -->
+    <section id="view-hub" class="view">
+      <div class="hub-container">
+        <div class="hub-greeting">
+          <span class="hub-kicker">THREE PILLARS OF SELF-DISCOVERY</span>
+          <h2 id="hub-title">안녕하세요, 오늘 어떤 이야기를 펼쳐볼까요?</h2>
+          <p id="hub-subtitle">현재 상태의 자각에서 출발해, 패턴을 이해하고, 나아갈 방향을 그립니다.</p>
+        </div>
+
+        <div class="pillars-grid">
+          <!-- 1. 나를 바라본다 (Awareness) -->
+          <article class="pillar-card pillar-awareness">
+            <div class="pillar-header">
+              <span class="pillar-step">01 · AWARENESS</span>
+              <h3>나를 바라본다</h3>
+              <p>지금 내 삶의 균형과 머릿속 생각을 있는 그대로 포착합니다.</p>
+            </div>
+            <div class="tool-list">
+              <button type="button" class="tool-item" data-tool="wheel">
+                <div class="tool-icon">🎡</div>
+                <div class="tool-info">
+                  <strong>Life Balance Wheel</strong>
+                  <span>10개 삶의 영역 현재 vs 원하는 상태 Gap 분석</span>
+                </div>
+                <span class="tool-arrow">→</span>
+              </button>
+              <button type="button" class="tool-item" data-tool="mindmap">
+                <div class="tool-icon">🧠</div>
+                <div class="tool-info">
+                  <strong>Mind Map (뇌 지도)</strong>
+                  <span>머릿속 관심사의 크기와 에너지 점유율 시각화</span>
+                </div>
+                <span class="tool-arrow">→</span>
+              </button>
+            </div>
+          </article>
+
+          <!-- 2. 나를 이해한다 (Reflection) -->
+          <article class="pillar-card pillar-reflection">
+            <div class="pillar-header">
+              <span class="pillar-step">02 · REFLECTION</span>
+              <h3>나를 이해한다</h3>
+              <p>지나온 흐름, 핵심 가치, 에너지의 원천과 패턴을 발견합니다.</p>
+            </div>
+            <div class="tool-list">
+              <button type="button" class="tool-item" data-tool="graph">
+                <div class="tool-icon">📈</div>
+                <div class="tool-info">
+                  <strong>Life Graph (인생 곡선)</strong>
+                  <span>시간 축에 따른 행복의 굴곡과 회복 탄력성 탐색</span>
+                </div>
+                <span class="tool-arrow">→</span>
+              </button>
+              <button type="button" class="tool-item" data-tool="value">
+                <div class="tool-icon">🧭</div>
+                <div class="tool-info">
+                  <strong>My Value (핵심 가치)</strong>
+                  <span>나를 움직이는 Top 3 가치 선별 및 일상 정렬 점검</span>
+                </div>
+                <span class="tool-arrow">→</span>
+              </button>
+              <button type="button" class="tool-item" data-tool="energy">
+                <div class="tool-icon">⚡</div>
+                <div class="tool-info">
+                  <strong>My Energy Map</strong>
+                  <span>나를 충전시키는 요소와 방전시키는 요소 매핑</span>
+                </div>
+                <span class="tool-arrow">→</span>
+              </button>
+            </div>
+          </article>
+
+          <!-- 3. 나의 길을 그리다 (Direction) -->
+          <article class="pillar-card pillar-direction">
+            <div class="pillar-header">
+              <span class="pillar-step">03 · DIRECTION</span>
+              <h3>나의 길을 그리다</h3>
+              <p>바라는 미래의 모습을 선명히 하고 오늘의 한 걸음을 정합니다.</p>
+            </div>
+            <div class="tool-list">
+              <button type="button" class="tool-item" data-tool="future">
+                <div class="tool-icon">🌱</div>
+                <div class="tool-info">
+                  <strong>My Future Self</strong>
+                  <span>1·3·10년 후의 나에게 보내는 편지와 작은 실험</span>
+                </div>
+                <span class="tool-arrow">→</span>
+              </button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         VIEW 3: 도구 워크스페이스
+    ========================================================== -->
+    <section id="view-workspace" class="view">
+      <div class="workspace-container">
+        <div class="workspace-topbar">
+          <button id="btn-back-hub" class="btn btn-ghost" type="button">← 허브로 돌아가기</button>
+          <div class="workspace-actions">
+            <button id="btn-save-session" class="btn btn-outline" type="button">기록 저장</button>
+            <button id="btn-export-pdf" class="btn btn-primary" type="button">A4 PDF 저장</button>
+          </div>
+        </div>
+
+        <div id="workspace-mount" class="workspace-mount"></div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         VIEW 4: 아카이브
+    ========================================================== -->
+    <section id="view-archive" class="view">
+      <div class="archive-container">
+        <div class="workspace-topbar">
+          <button id="btn-archive-back" class="btn btn-ghost" type="button">← 허브로 돌아가기</button>
+          <h2 class="serif-heading">성찰 &amp; 코칭 아카이브</h2>
+        </div>
+        <div id="archive-mount" class="placeholder-box">
+          <p>Step 2에서 로컬 DB 저장 및 동일 인물 다회기 추적 비교 기능이 연결됩니다.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/storage.js"></script>
+  <script src="js/export.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
