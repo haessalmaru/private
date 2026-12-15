@@ -435,16 +435,22 @@ function openToolWorkspace(toolKey) {
   AppState.activeTool = toolKey;
   const mount = document.getElementById("workspace-mount");
 
-  mount.innerHTML = `
-    <div style="text-align:center; padding: 60px 20px;">
-      <p style="color: var(--accent); font-weight:700; font-size:0.82rem; letter-spacing:0.1em;">TOOL WORKSPACE READY</p>
-      <h2 class="serif-heading" style="margin: 8px 0 12px;">${TOOL_LABELS[toolKey] || toolKey}</h2>
-      <p style="color: var(--text-muted); max-width: 460px; margin: 0 auto;">
-        작성자: <strong>${AppState.userName}</strong> (${AppState.mode === "coaching" ? "코칭 세션" : "혼자 성찰"})<br/>
-        Step 2에서 저장·PDF 출력 엔진을 연결한 뒤, Step 3부터 이 공간에 인터랙티브 캔버스가 구현됩니다.
-      </p>
-    </div>
-  `;
+  if (window.MyLifeTools && window.MyLifeTools[toolKey]) {
+    window.ActiveToolModule = window.MyLifeTools[toolKey];
+    window.MyLifeTools[toolKey].mount(mount);
+  } else {
+    window.ActiveToolModule = null;
+    mount.innerHTML = `
+      <div style="text-align:center; padding: 60px 20px;">
+        <p style="color: var(--accent); font-weight:700; font-size:0.82rem; letter-spacing:0.1em;">TOOL WORKSPACE READY</p>
+        <h2 class="serif-heading" style="margin: 8px 0 12px;">${TOOL_LABELS[toolKey] || toolKey}</h2>
+        <p style="color: var(--text-muted); max-width: 460px; margin: 0 auto;">
+          작성자: <strong>${AppState.userName}</strong> (${AppState.mode === "coaching" ? "코칭 세션" : "혼자 성찰"})<br/>
+          다음 단계에서 이 도구의 인터랙티브 캔버스가 연결됩니다.
+        </p>
+      </div>
+    `;
+  }
 
   showView("view-workspace");
 }
