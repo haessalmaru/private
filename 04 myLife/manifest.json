@@ -1,0 +1,18 @@
+{
+  "name": "my life — 디지털 자기성찰 & 코칭 노트",
+  "short_name": "my life",
+  "description": "잠시 속도를 늦추고 지금 여기의 나를 만나는 디지털 성찰 및 코칭 노트 (Created by Monk studio)",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#111d26",
+  "theme_color": "#111d26",
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -9,6 +9,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="css/print.css" media="print" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#111d26" />
+  <link rel="apple-touch-icon" href="assets/icon.svg" />
 </head>
 <body>
   <!-- 새벽 호수의 동심원 물결 Canvas -->
@@ -249,5 +252,15 @@
   <script src="js/tools/energy.js"></script>
   <script src="js/tools/future.js"></script>
   <script src="js/app.js"></script>
+
+<script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+
 </body>
 </html>
